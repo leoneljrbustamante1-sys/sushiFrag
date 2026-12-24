@@ -1,34 +1,25 @@
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart';
 
-class TempRootManagerApp extends StatelessWidget {
-  const TempRootManagerApp({super.key});
+class TeaHackApp extends StatelessWidget {
+  const TeaHackApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF4CFF78);
     return MaterialApp(
       title: 'TeaHack TempRoot Manager',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
+        scaffoldBackgroundColor: const Color(0xFF080C0A),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: green,
+          seedColor: const Color(0xFF00FF88),
           brightness: Brightness.dark,
-          surface: const Color(0xFF0B110D),
         ),
-        scaffoldBackgroundColor: const Color(0xFF050805),
-        useMaterial3: true,
-        cardTheme: const CardTheme(
-          color: Color(0xFF0D160F),
-          margin: EdgeInsets.zero,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: const Color(0xFF101B13),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF111A15),
+          elevation: 2,
+          margin: EdgeInsets.all(8),
         ),
       ),
       home: const DashboardPage(),
