@@ -1,0 +1,15 @@
+name: temp_root_manager
+description: Cross-platform Android root-access companion and diagnostics suite.
+publish_to: none
+version: 1.1.0+2
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true

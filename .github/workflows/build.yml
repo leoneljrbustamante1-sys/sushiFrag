@@ -1,0 +1,88 @@
+name: Build TeaHack TempRoot Manager
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: ubuntu-latest
+            platform: linux
+          - os: windows-latest
+            platform: windows
+          - os: macos-latest
+            platform: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java for Android
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install Linux desktop dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
+
+      - name: Generate Android project and restore native bridge
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/teahack-native"
+          cp android/app/src/main/kotlin/com/example/temp_root_manager/MainActivity.kt "$RUNNER_TEMP/teahack-native/MainActivity.kt"
+          rm -rf android
+          flutter create --platforms=android .
+          mkdir -p android/app/src/main/kotlin/com/example/temp_root_manager
+          cp "$RUNNER_TEMP/teahack-native/MainActivity.kt" android/app/src/main/kotlin/com/example/temp_root_manager/MainActivity.kt
+
+      - name: Generate desktop platform project
+        if: matrix.platform != 'android'
+        run: flutter create --platforms=${{ matrix.platform }} .
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart source
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      - name: Build platform release
+        shell: bash
+        run: |
+          case "${{ matrix.platform }}" in
+            android) flutter build apk --release ;;
+            windows) flutter build windows --release ;;
+            linux) flutter build linux --release ;;
+            macos) flutter build macos --release ;;
+          esac
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: teahack-${{ matrix.platform }}
+          if-no-files-found: error
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/windows/x64/runner/Release/
+            build/linux/x64/release/bundle/
+            build/macos/Build/Products/Release/
